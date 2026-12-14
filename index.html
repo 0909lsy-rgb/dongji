@@ -155,9 +155,11 @@
   .money.is-bump{animation:moneyBump .3s var(--spring)}
   @keyframes moneyBump{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
 
-  /* 최초 1회 말풍선 */
+  /* 최초 1회 말풍선 — 첫 화면(히어로)의 위쪽 빈 자리에 놓는다.
+     P2-1: 게임 화면 스트립(높이 33~37px)에서는 말풍선이 카운트다운을 가릴 수밖에 없어
+     (360px 기준 카운트다운 오른쪽 빈 폭 120px < 말풍선 148px) 게임 화면에서는 숨긴다. */
   .tip{
-    position:absolute;z-index:8;right:74px;top:calc(55px + var(--safe-t));
+    position:absolute;z-index:8;right:20px;top:calc(72px + var(--safe-t));
     padding:3.5px 9px;border-radius:14px;
     background:linear-gradient(180deg,#FFFDFB,#FDEDF1);
     border:.5px solid rgba(255,255,255,.95);
@@ -689,8 +691,9 @@
   #pageGame[data-view="home"]{overflow-y:auto}
   #pageGame[data-view="home"] .board-wrap,
   #pageGame[data-view="home"] .thumb,
-  #pageGame[data-view="home"] .reward,
-  #pageGame[data-view="home"] .tip{display:none}
+  #pageGame[data-view="home"] .reward{display:none}
+  /* P2-1: 첫 진입 팁은 첫 화면에서만 — 게임 화면은 말풍선이 들어갈 자리가 없다 */
+  #pageGame[data-view="game"] .tip{display:none}
   /* ---- 게임 화면 아이덴티티: 토스처럼, 한 줄만 (잡스 디테일 + 토스식) ----
      토스는 색·글씨·여백만 봐도 토스인 게 보인다. 동지도 그렇다: 분홍·로즈골드·
      베이지 3색, 달 아이콘, "밤 9시" 한 줄만으로 동지인 게 보여야 한다.
@@ -750,10 +753,14 @@
   #pageGame[data-view="game"] .game-links{padding:0 12px calc(2px + var(--safe-b))}
   #pageGame[data-view="game"] .gv-hintbar{font-size:11px;padding:1px 2px 0;line-height:1.2}
   #pageGame[data-view="game"] .bar{padding:calc(6px + var(--safe-t)) 12px 4px}
-  /* 짧은 화면(높이 720px 이하): 하단 링크를 숨겨 타일 너비를 지킨다.
-     배고픔 테스트·물 기능 자체는 그대로 있고, 긴 화면에서는 하단 링크로 보인다. */
+  /* 짧은 화면(높이 720px 이하): 하단 링크 줄을 통째로 숨기면 배고픔 테스트 진입점이 사라졌다.
+     P2-3: 타일 너비는 그대로 두고 줄 높이만 줄여 '배고픈지 먼저 확인하기' 한 줄은 남긴다.
+     물은 루틴 페이지에서도 마실 수 있어 여기서는 감춘다. */
   @media (max-height:720px){
-    #pageGame[data-view="game"] .game-links{display:none}
+    #pageGame[data-view="game"] .game-links{display:flex;gap:4px;padding:0 12px calc(1px + var(--safe-b));font-size:10px;line-height:1}
+    #pageGame[data-view="game"] .game-links > span,
+    #pageGame[data-view="game"] .game-links #btnHeroWater{display:none}
+    #pageGame[data-view="game"] .game-links button{font-size:11px;padding:3px 8px;min-height:22px}
     #pageGame[data-view="game"] .hero{padding:4px 12px}
   }
   #pageGame[data-view="game"] .gv-hintbar{font-size:11px;padding:2px 2px 0}
@@ -764,7 +771,10 @@
   /* 방어 시즌 · 야구처럼: 승·패·연승·승률·최근 7일·12주 바. 몸무게는 절대 안 들어감 */
   .season{margin-top:12px}
   .season-record{font-size:20px;font-weight:800;color:#8C3F55;letter-spacing:-.01em;margin:2px 0 2px}
-  .season-record small{font-size:12px;color:#8A5560;font-weight:800;margin-left:4px}
+  /* P2-2: 승률 숫자와 'N경기째'가 붙어 '승률 .0001경기째'로 읽히지 않게 간격을 벌린다 */
+  .season-record small{font-size:12px;color:#8A5560;font-weight:800;margin-left:9px;letter-spacing:0}
+  /* 좁은 화면(380px 이하)에서는 승률·경기째가 한 줄에 들어가도록 기록만 살짝 줄인다 (간격 9px는 그대로) */
+  @media (max-width:380px){ .season-record{font-size:19px;letter-spacing:-.02em} }
   .season-streak{margin:0 0 10px;font-size:14px;font-weight:800;color:#6E5559}
   .season-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:2px 0 4px}
   .season-days i{font-style:normal;text-align:center}
@@ -772,6 +782,8 @@
   .season-days i b.is-win{background:linear-gradient(145deg,#F3B5C4,#D96B84);color:#fff;box-shadow:0 4px 10px rgba(169,67,90,.28)}
   .season-days i b.is-loss{background:#FBE9ED;color:#A67B84;border:1px solid rgba(217,107,132,.14)}
   .season-days i b.is-today{background:#FFFDFB;color:#8C3F55;border:1.5px dashed rgba(217,107,132,.55)}
+  /* P1: 시즌 시작 전 날은 '패'가 아니라 중립(점선 없는 옅은 원) */
+  .season-days i b.is-none{background:#F7EFF1;color:#C2AAAF;border:1px solid rgba(217,107,132,.10)}
   .season-days i span{display:block;margin-top:3px;font-size:11px;font-weight:800;color:#8A5560}
   .season-weeks{display:flex;align-items:flex-end;gap:5px;height:56px;margin:8px 0 2px;padding:0 2px}
   .season-weeks i{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-style:normal}
@@ -1047,6 +1059,10 @@
   #btnJourneyRestart{width:100%;margin-top:8px}
 
   .footer{text-align:center;font-size:12px;font-weight:700;color:#8A767A;letter-spacing:.01em;padding:14px 0 6px}
+  /* 스튜디오 소식 링크 — 설정 화면 맨 아래, 손가락으로 누르기 좋게 */
+  .footer-news{text-align:center;margin:0;padding:2px 0 14px;font-size:12.5px;font-weight:800;line-height:1.5}
+  .footer-news a{color:#B94E68;text-decoration:none;border-bottom:1px solid rgba(185,78,104,.32);padding:0 1px 1px}
+  .app[data-bright="night"] .footer-news a,.app[data-bright="deep"] .footer-news a{color:#F4A9BB;border-bottom-color:rgba(244,169,187,.42)}
 
   /* ================= 3페이지 : 역할별 파스텔 틴트 카드 ================= */
   .card.noti{background:linear-gradient(178deg,#FFFCFC 0%,#FDF5F6 100%);border-color:rgba(255,228,233,.95)}
@@ -1466,7 +1482,7 @@
         <span class="acc-chev" aria-hidden="true">›</span>
       </button>
 
-      <p class="footer">Made by Kind Hour Studio · 보강본 0.1.8</p>
+      <p class="footer">Made by Kind Hour Studio · v0.1.8</p>
 
     </div>
   </section>
@@ -1660,7 +1676,8 @@
         <p class="med-disclaimer" data-no-i18n>For personal tracking only. Not medical advice. Always consult your healthcare provider.</p>
       </section>
 
-      <p class="footer">Made by Kind Hour Studio · 보강본 0.1.8</p>
+      <p class="footer">Made by Kind Hour Studio · v0.1.8</p>
+      <p class="footer-news"><a href="https://0909lsy-rgb.github.io/" target="_blank" rel="noopener noreferrer">KindHour Studio 소식 · 업데이트</a></p>
     </div>
   </section>
 
@@ -2900,11 +2917,16 @@
   function baseballStats() {
     var start = new Date(state.startDate + 'T00:00:00');
     var today = new Date(dayKey() + 'T00:00:00');
-    var elapsed = clampNum(Math.floor((today - start) / 86400000) + 1, 1, 84);
+    /* 경기일 번호: 시즌 첫날 = 1경기 (오늘 포함) */
+    var dayNo = clampNum(Math.floor((today - start) / 86400000) + 1, 1, 84);
     var seen = defenseDaySet();
     var wins = Object.keys(seen).length;
-    var losses = Math.max(0, elapsed - wins);
-    var rate = wins / elapsed;
+    /* P1: 아직 끝나지 않은 오늘은 방어하지 않았어도 '패'로 세지 않는다.
+       오늘 방어했으면 오늘도 경기 수에 들어가고 그대로 승이 된다.
+       → 첫 실행일 첫 방어 전에는 0경기 0승 0패, 첫 방어 뒤에는 1경기 1승 0패(승률 1.000). */
+    var played = seen[dayKey(today)] ? dayNo : Math.max(0, dayNo - 1);
+    var losses = Math.max(0, played - wins);
+    var rate = played ? wins / played : 0;
     /* 연승: 오늘 방어했으면 오늘까지, 아직이면 어제까지 이어진 날 수 */
     var streak = 0;
     var cursor = new Date(today.getTime());
@@ -2915,18 +2937,19 @@
     }
     /* 최다 연승: 시즌 첫날부터 오늘까지 이어진 방어한 날 중 가장 긴 구간 */
     var maxStreak = 0, run = 0;
-    for (var i = 0; i < elapsed; i++) {
+    for (var i = 0; i < dayNo; i++) {
       var d = new Date(start.getTime() + i * 86400000);
       if (seen[dayKey(d)]) { run += 1; if (run > maxStreak) { maxStreak = run; } }
       else { run = 0; }
     }
-    /* 최근 7일: 오늘 포함 과거 7일, 방어한 날=승, 지난 날 중 안 한 날=패, 오늘 아직=오늘 */
+    /* 최근 7일: 오늘 포함 과거 7일, 방어한 날=승, 지난 날 중 안 한 날=패,
+       오늘 아직=오늘, 시즌 시작 전 날=중립(패 아님) */
     var days = [];
     for (var j = 6; j >= 0; j--) {
       var dd = new Date(today.getTime() - j * 86400000);
       var k = dayKey(dd);
       days.push({ key: k, dow: ['일', '월', '화', '수', '목', '금', '토'][dd.getDay()],
-        state: seen[k] ? 'win' : (j === 0 ? 'today' : 'loss') });
+        state: seen[k] ? 'win' : (dd < start ? 'none' : (j === 0 ? 'today' : 'loss')) });
     }
     /* 12주: 주차별 방어한 날 수 (0~7) */
     var weeks = [];
@@ -2939,9 +2962,9 @@
       }
       weeks.push(c);
     }
-    return { elapsed: elapsed, wins: wins, losses: losses, rate: rate,
+    return { elapsed: dayNo, played: played, wins: wins, losses: losses, rate: rate,
       streak: streak, maxStreak: maxStreak, days: days, weeks: weeks,
-      weekNo: Math.ceil(elapsed / 7) };
+      weekNo: Math.ceil(dayNo / 7) };
   }
   function renderSeason() {
     var st = baseballStats();
@@ -2960,7 +2983,7 @@
     var sd = $('#seasonDays');
     if (sd) {
       sd.innerHTML = st.days.map(function (d) {
-        var cls = d.state === 'win' ? 'is-win' : d.state === 'loss' ? 'is-loss' : 'is-today';
+        var cls = d.state === 'win' ? 'is-win' : d.state === 'loss' ? 'is-loss' : d.state === 'today' ? 'is-today' : 'is-none';
         var mark = d.state === 'win' ? '승' : d.state === 'loss' ? '패' : '·';
         return '<i><b class="' + cls + '">' + mark + '</b><span>' + d.dow + '</span></i>';
       }).join('');
@@ -6442,7 +6465,7 @@
     '기록 내보내기': 'Export records',
     '기록 가져오기': 'Import records',
     '알림 · 물 · 12주 여정 설정': 'Reminders · water · 12-week journey',
-    'Made by Kind Hour Studio · 보강본 0.1.8': 'Made by Kind Hour Studio · Pacing 0.1.8',
+    'KindHour Studio 소식 · 업데이트': 'KindHour Studio News & Updates',
     '기록을 파일로 내보냈어요': 'Records exported to a file',
     '내보내기에 실패했어요': 'Export didn’t go through',
     '동지 백업 파일이 아니에요 · 파일을 다시 확인해 주세요': 'That’s not a Pacing backup file · please check and try again',
